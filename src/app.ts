@@ -1,7 +1,10 @@
-import express, {type Application} from "express"
+import express, {type Application} from "express";
+import {globalErrorHandler} from "./middleware/error.middleware";
 
-export const app: Application = express()
+export const app: Application = express();
 
-app.get('/', (req, res) => {
-    res.send("this is root route")
-})
+app.get("/", (_req, res) => {
+    res.send("this is root route");
+});
+
+app.use(globalErrorHandler);
