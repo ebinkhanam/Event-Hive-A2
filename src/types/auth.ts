@@ -1,0 +1,1 @@
+export type userRole = "attendee" | "organizer"
