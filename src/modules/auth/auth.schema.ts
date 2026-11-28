@@ -15,7 +15,13 @@ const signupSchema = z.object({
 })
 
 
+const loginSchema = z.object({
+    email: z.string().trim().min(1, "Email is required").toLowerCase(),
+    password: z.string().min(1, "Password is required")
+})
 
 
+export type SignupData = z.infer<typeof signupSchema>
 
-    export type SignupData = z.infer<typeof signupSchema>
+export type loginData = z.infer<typeof loginSchema>
+
