@@ -7,5 +7,10 @@ export const eventController = {
     async createEvent  (req:Request, res: Response): Promise<void>  {
         const event = await eventService.createEvent(req.body, currentUser(req).id)
         sendSuccess(res, 201, "Event created successfully", event)
+    },
+
+    async getAllEvent (req:Request, res: Response): Promise<void> {
+        const event = await eventService.getAllEvent()
+        sendSuccess(res, 200, "Events retrieved successfully", event)
     }
 }

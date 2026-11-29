@@ -19,5 +19,10 @@ export const eventService = {
             created_at: event?.created_at,
             updated_at: event?.updated_at
         }
-    }
+    },
+
+
+    async getAllEvent() {
+         return await eventRepository.getAllEvent()
+    },
 }

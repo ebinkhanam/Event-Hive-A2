@@ -1,6 +1,6 @@
 import {pool} from "../../config/db";
 
-interface CreateEventData {
+export interface CreateEventData {
     title: string,
     description: string,
     category: string,
@@ -11,7 +11,7 @@ interface CreateEventData {
     organizer_id: string
 }
 
-interface EventRow {
+export interface EventRow {
     id: string,
     title: string,
     description: string,
@@ -35,5 +35,14 @@ export const eventRepository = {
         ($1,$2,$3,$4,$5,$6,$6,$7,$8,NOW(), NOW()) RETURNING *
         `, [data.title, data.description, data.category, data.date, data.location, data.total_seats, data.price,data.organizer_id])
         return result.rows[0]
-    }
+    },
+
+
+    async getAllEvent() : Promise<EventRow[] | undefined>{
+        const result = await pool.query<EventRow>(`
+        SELECT * FROM events 
+        `)
+        return result.rows
+    },
+
 }
