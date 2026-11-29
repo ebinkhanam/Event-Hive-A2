@@ -1,6 +1,12 @@
 import {z} from "zod";
 
 
+const eventQuerySchema = z.object({
+    search: z.string().trim().max(100).optional()
+})
+
+
+
 const eventCreateSchema = z.object({
     title: z.string().trim().min(1 , "Title is required"),
     description: z.string().trim().min(1 , "Description is required"),
@@ -12,4 +18,8 @@ const eventCreateSchema = z.object({
 })
 
 
+
+
 export type EventCreateData =z.infer<typeof eventCreateSchema>
+
+export type EventQuery =z.infer<typeof eventQuerySchema>

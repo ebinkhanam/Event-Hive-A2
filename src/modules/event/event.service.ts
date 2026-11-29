@@ -22,7 +22,7 @@ export const eventService = {
     },
 
 
-    async getAllEvent() {
-         return await eventRepository.getAllEvent()
+    async getAllEvent(search?: string) {
+         return await eventRepository.getAllEvent(search || undefined)
     },
 }

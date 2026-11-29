@@ -2,6 +2,7 @@ import type {Request, Response} from 'express'
 import {sendSuccess} from "../../utils/response";
 import {eventService} from "./event.service";
 import {currentUser} from "../../middleware/auth.middleware";
+import type {EventQuery} from "./event.schema";
 
 export const eventController = {
     async createEvent  (req:Request, res: Response): Promise<void>  {
@@ -9,8 +10,8 @@ export const eventController = {
         sendSuccess(res, 201, "Event created successfully", event)
     },
 
-    async getAllEvent (req:Request, res: Response): Promise<void> {
-        const event = await eventService.getAllEvent()
+    async getAllEvent (req:Request<{}, {}, {}, EventQuery>, res: Response): Promise<void> {
+        const event = await eventService.getAllEvent(req.query.search)
         sendSuccess(res, 200, "Events retrieved successfully", event)
     }
 }
