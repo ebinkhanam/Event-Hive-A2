@@ -1,5 +1,6 @@
 import {Router} from "express";
 import {authController} from "./auth.controller";
+import {authenticated} from "../../middleware/auth.middleware";
 
 export const authRoutes: Router = Router()
 

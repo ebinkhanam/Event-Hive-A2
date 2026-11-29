@@ -1,0 +1,35 @@
+import type {Request,Response,NextFunction} from "express";
+import {AppError} from "../utils/appError";
+import jwt from "jsonwebtoken";
+import {config} from "../config/env";
+import type {AuthUser} from "../types/auth";
+
+
+export const authenticated = (req:Request , res: Response, next: NextFunction): void => {
+    try {
+        const header = req.headers.authorization
+
+        const token = header?.startsWith("Bearer ") ? header.split(" ")[1] : header
+
+        if (!token){
+           return next( new AppError("Unauthorized",401))
+        }
+
+        const decode  = jwt.verify(token, config.jwt_secret) as AuthUser
+
+        req.user = decode
+        next()
+
+    }catch{
+        next( new AppError("Unauthorized",401))
+    }
+
+}
+
+
+export const currentUser = (req:Request) : AuthUser => {
+   if (!req.user){
+      throw new AppError("Unauthorized",401)
+   }
+   return req.user
+}

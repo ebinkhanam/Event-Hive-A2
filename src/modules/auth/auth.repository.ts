@@ -1,4 +1,4 @@
-import type {userRole} from "../../types/auth";
+import type {UserRole} from "../../types/auth";
 import {pool} from "../../config/db";
 
 export interface UserRow {
@@ -6,7 +6,7 @@ export interface UserRow {
     name:string,
     email: string,
     password: string,
-    role: userRole,
+    role: UserRole,
     created_at: Date,
     updated_at: Date,
 
@@ -21,7 +21,7 @@ export const authRepository = {
         return result.rows[0] ?? null
 },
 
-  async createUser(name: string, email: string, password: string, role: userRole): Promise<UserRow | undefined>{
+  async createUser(name: string, email: string, password: string, role: UserRole): Promise<UserRow | undefined>{
         const result = await pool.query<UserRow>(`
         INSERT INTO users (name, email, password, role, created_at, updated_at) VALUES ($1,$2,$3,$4, NOW(), NOW()) RETURNING *
         `, [name, email, password, role])

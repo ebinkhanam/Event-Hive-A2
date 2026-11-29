@@ -2,6 +2,8 @@ import type {loginData, SignupData} from "./auth.schema";
 import {authRepository} from "./auth.repository";
 import {AppError} from "../../utils/appError";
 import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
+import {config} from "../../config/env";
 
 export const authService = {
     async signup(data: SignupData) {
@@ -30,21 +32,33 @@ export const authService = {
         console.log(findUser)
 
         if (!findUser){
-            throw new AppError("invalid email ", 401)
+            throw new AppError("invalid email or password ", 401)
         }
 
         const matchPassword = await bcrypt.compare(password, findUser.password)
 
         if (!matchPassword){
-            throw new AppError("invalid password ", 401)
+            throw new AppError("invalid email or password ", 401)
         }
 
+        const jwtPayload = {
+            id: findUser.id,
+            role: findUser.role
+        }
+
+        const token = jwt.sign(jwtPayload, config.jwt_secret, {expiresIn: config.jwt_expires_in })
 
 
 
-        return {user: {id: findUser.id,
+
+        return {
+            token,
+            user: {
+                id: findUser.id,
                 name: findUser.name,
                 email: findUser.email,
-                role: findUser.role} }
+                role: findUser.role,
+            },
+        }
     }
 };

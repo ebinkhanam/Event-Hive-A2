@@ -6,17 +6,22 @@ const emptyToUndefined = (value: unknown) => value ===  undefined || value ===  
 
 const roleSchema = z.enum(ROLES, {error: "Role must be attendee or organizer"}).default('attendee')
 
-const signupSchema = z.object({
+const emailSchema = z.preprocess(
+    (value) => (typeof value === "string" ? value.trim().toLowerCase() : value),
+    z.email("Invalid email format")
+)
+
+export const signupSchema = z.object({
     name:z.string().trim().min(1, "Name is required"),
-    email:z.string().trim().min(1, "Email is required").toLowerCase(),
+    email: emailSchema,
     password: z.string().min(1, "Password is required"),
     role: z.preprocess(emptyToUndefined, roleSchema)
 
 })
 
 
-const loginSchema = z.object({
-    email: z.string().trim().min(1, "Email is required").toLowerCase(),
+export const loginSchema = z.object({
+    email: emailSchema,
     password: z.string().min(1, "Password is required")
 })
 
