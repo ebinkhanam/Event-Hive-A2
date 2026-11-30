@@ -1,13 +1,13 @@
 import {z} from "zod";
 
 
-const eventQuerySchema = z.object({
+export const eventQuerySchema = z.object({
     search: z.string().trim().max(100).optional()
 })
 
 
 
-const eventCreateSchema = z.object({
+export const eventCreateSchema = z.object({
     title: z.string().trim().min(1 , "Title is required"),
     description: z.string().trim().min(1 , "Description is required"),
     category: z.string().trim().min(1 , "Category is required"),
