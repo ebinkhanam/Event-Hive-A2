@@ -2,7 +2,8 @@ import type {Request,Response,NextFunction} from "express";
 import {AppError} from "../utils/appError";
 import jwt from "jsonwebtoken";
 import {config} from "../config/env";
-import type {AuthUser} from "../types/auth";
+import type {AuthUser, UserRole} from "../types/auth";
+
 
 
 export const authenticated = (req:Request , res: Response, next: NextFunction): void => {
@@ -25,6 +26,19 @@ export const authenticated = (req:Request , res: Response, next: NextFunction): 
     }
 
 }
+
+
+export const authorizer = (...roles: UserRole[]) =>
+    (req:Request, res: Response, next: NextFunction): void => {
+    if (!req.user){
+        return next(new AppError("Unauthorized", 401))
+    }
+
+    if (!roles.includes(req.user.role)){
+        return next(new AppError("Forbidden", 403))
+    }
+    next()
+    }
 
 
 export const currentUser = (req:Request) : AuthUser => {

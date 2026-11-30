@@ -27,6 +27,13 @@ export interface EventRow {
 }
 
 
+export interface EventWithOrganizerRow extends EventRow {
+    organizer_user_name: string,
+    organizer_user_email: string,
+
+}
+
+
 export const eventRepository = {
     async createEvent(data: CreateEventData) : Promise<EventRow | undefined>{
         const result = await pool.query<EventRow>(`
@@ -56,5 +63,19 @@ export const eventRepository = {
         `)
         return result.rows
     },
+
+
+     async findByIdWithOrganizer(id: string) : Promise<EventWithOrganizerRow | null>{
+        const result = await pool.query<EventWithOrganizerRow>(`
+        SELECT e.*,
+        u.name AS organizer_user_name,
+        u.email AS organizer_user_email
+        
+        FROM events e 
+        JOIN users u ON u.id = e.organizer_id
+        WHERE e.id = $1
+        `, [id])
+         return result.rows[0] ?? null
+     }
 
 }
