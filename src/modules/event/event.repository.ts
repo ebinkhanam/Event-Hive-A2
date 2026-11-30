@@ -34,6 +34,18 @@ export interface EventWithOrganizerRow extends EventRow {
 }
 
 
+export interface EventUpdateFields {
+    title?: string | undefined;
+    description?: string | undefined;
+    category?: string | undefined;
+    date?: string | undefined;
+    location?: string | undefined;
+    total_seats?: number | undefined;
+    available_seats?: number | undefined;
+    price?: number | undefined;
+}
+
+
 export const eventRepository = {
     async createEvent(data: CreateEventData) : Promise<EventRow | undefined>{
         const result = await pool.query<EventRow>(`
@@ -76,6 +88,41 @@ export const eventRepository = {
         WHERE e.id = $1
         `, [id])
          return result.rows[0] ?? null
-     }
+     },
+
+   async getEventById(id:string): Promise<EventRow | null>{
+        const result = await pool.query<EventRow>(`
+        SELECT * FROM events WHERE id = $1
+        `,[id])
+       return result.rows[0] ?? null
+   },
+
+    async updateEvent(id: string, fields: EventUpdateFields): Promise<EventRow | null> {
+        const result = await pool.query<EventRow>(`
+        UPDATE events 
+        SET title = COALESCE($1, title),
+            description = COALESCE($2, description),
+            category = COALESCE($3, category),
+            date = COALESCE($4, date),
+            location = COALESCE($5, location),
+            total_seats = COALESCE($6, total_seats),
+            available_seats = COALESCE($7, available_seats),
+            price = COALESCE($8, price),
+            updated_at = NOW()
+        WHERE id = $9
+        RETURNING *
+        `,[
+            fields.title ?? null,
+            fields.description ?? null,
+            fields.category ?? null,
+            fields.date ?? null,
+            fields.location ?? null,
+            fields.total_seats ?? null,
+            fields.available_seats ?? null,
+            fields.price ?? null,
+            id
+        ])
+        return result.rows[0] ?? null
+    }
 
 }

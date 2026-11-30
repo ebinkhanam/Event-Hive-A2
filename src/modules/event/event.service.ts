@@ -1,5 +1,6 @@
-import {eventRepository} from "./event.repository";
-import type {EventCreateData} from "./event.schema";
+import {eventRepository, type EventUpdateFields} from "./event.repository";
+import type {EventCreateData, UpdateEventData} from "./event.schema";
+import {AppError} from "../../utils/appError";
 
 
 export const eventService = {
@@ -49,4 +50,28 @@ export const eventService = {
             updated_at: eventOrganizer?.updated_at
         }
     },
+
+    async updateEventById(id: string, data: UpdateEventData, userId: string){
+        const event = await eventRepository.getEventById(id)
+        if (!event){
+            throw new AppError("event not found", 404)
+        }
+
+        if (event.organizer_id !== userId){
+            throw new AppError("not the owner", 403)
+        }
+
+        if (Object.keys(data).length === 0) {
+            throw new AppError("At least one field is required", 400)
+        }
+
+        const updates: EventUpdateFields = {...data}
+
+        const updatedEvent = await eventRepository.updateEvent(id, updates)
+        if (!updatedEvent){
+            throw new AppError("event not found", 404)
+        }
+
+        return updatedEvent
+    }
 }

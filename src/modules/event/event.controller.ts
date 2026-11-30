@@ -20,4 +20,9 @@ export const eventController = {
         sendSuccess(res, 200, "Event retrieved successfully", event)
     },
 
+    async updateEventById (req:Request<{id:string}>, res: Response): Promise<void> {
+        const event = await eventService.updateEventById(req.params.id, req.body, currentUser(req).id)
+        sendSuccess(res, 200, "Event updated successfully", event)
+    },
+
 }
