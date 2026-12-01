@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS users(
           status VARCHAR(20) NOT NULL DEFAULT 'confirmed' CHECK( status IN ('confirmed' , 'cancelled')),
           created_at TIMESTAMP DEFAULT NOW(),
           updated_at TIMESTAMP DEFAULT NOW()
+      )
       `
 
 ]

@@ -85,7 +85,7 @@ export const eventService = {
             throw new AppError("not the owner", 403)
         }
 
-        const deleteEvent = await eventRepository.deleteEventById(id, userId)
+        const deleteEvent = await eventRepository.deleteEventById(id)
 
         return null
     }

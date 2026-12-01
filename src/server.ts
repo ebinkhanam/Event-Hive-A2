@@ -14,7 +14,8 @@ export const startServer = async (): Promise<void> => {
             console.log(`port start on ${config.port}`)
         })
     }catch (error){
-        console.error('Failed Database !!')
+      console.error('Failed Database !!', error)
+      process.exit(1)
     }
 }
 
