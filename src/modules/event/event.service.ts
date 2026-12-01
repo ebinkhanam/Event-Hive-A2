@@ -73,5 +73,20 @@ export const eventService = {
         }
 
         return updatedEvent
+    },
+
+    async deleteEventById(id: string,  userId: string){
+        const event = await eventRepository.getEventById(id)
+        if (!event){
+            throw new AppError("event not found", 404)
+        }
+
+        if (event.organizer_id !== userId){
+            throw new AppError("not the owner", 403)
+        }
+
+        const deleteEvent = await eventRepository.deleteEventById(id, userId)
+
+        return null
     }
 }

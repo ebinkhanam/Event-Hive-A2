@@ -61,7 +61,7 @@ export const eventRepository = {
 
         if (search){
             const result = await pool.query(`
-            SELECT * FROM events 
+            SELECT * FROM events
             WHERE title ILIKE $1 OR description ILIKE $1
             ORDER BY created_at DESC
             `, [`%${search}%`])
@@ -82,8 +82,8 @@ export const eventRepository = {
         SELECT e.*,
         u.name AS organizer_user_name,
         u.email AS organizer_user_email
-        
-        FROM events e 
+
+        FROM events e
         JOIN users u ON u.id = e.organizer_id
         WHERE e.id = $1
         `, [id])
@@ -99,7 +99,7 @@ export const eventRepository = {
 
     async updateEvent(id: string, fields: EventUpdateFields): Promise<EventRow | null> {
         const result = await pool.query<EventRow>(`
-        UPDATE events 
+        UPDATE events
         SET title = COALESCE($1, title),
             description = COALESCE($2, description),
             category = COALESCE($3, category),
@@ -123,6 +123,13 @@ export const eventRepository = {
             id
         ])
         return result.rows[0] ?? null
-    }
+    },
+
+    async deleteEventById(id:string): Promise<void>{
+         await pool.query<EventRow>(`
+        DELETE  FROM events WHERE id = $1
+        `,[id])
+
+    },
 
 }
