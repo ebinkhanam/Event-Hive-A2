@@ -43,4 +43,52 @@ export const bookingService = {
       total_price,
     })
   },
+
+
+  async getUserBookings(userId: string) {
+    const rows = await bookingRepository.findByAttendeeId(userId)
+
+    const event = rows.map((row) => ({
+      id: row.id,
+      event: {
+        id: row.event_id,
+        title: row.event_title,
+        date: row.event_date,
+        location: row.event_location,
+      },
+         tickets_booked: row.tickets_booked,
+         total_price: row.total_price,
+         status: row.status,
+         created_at: row.created_at,
+    }))
+
+    return event
+  },
+
+
+  async cancelBooking(id: string, userId: string) {
+    const booking = await bookingRepository.findByBookingID(id)
+
+    if (!booking) {
+            throw new AppError("Booking not found", 404)
+    }
+
+    if (booking.attendee_id !== userId) {
+            throw new AppError("Forbidden", 403)
+    }
+
+    if (booking.status === "cancelled") {
+           throw new AppError("Booking is already cancelled", 409)
+    }
+
+    if (booking.event_date.getTime() <= Date.now()) {
+            throw new AppError("Event has already passed", 400)
+    }
+
+    const cancelled = await bookingRepository.cancelBooking(id)
+
+    await bookingRepository.restoreSeats(booking.event_id, booking.tickets_booked)
+    
+        return cancelled
+ }
 }
