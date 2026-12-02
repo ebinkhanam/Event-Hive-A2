@@ -6,6 +6,6 @@ import { bookingCreateSchema, bookingIdSchema } from "./booking.schema";
 
 export const bookingRoutes: Router = Router()
 
-bookingRoutes.post("/", authenticated,  bookingController.createBooking)
+bookingRoutes.post("/", authenticated,validateBody(bookingCreateSchema) , bookingController.createBooking)
 bookingRoutes.get("/", authenticated, bookingController.getUserBookings)
-bookingRoutes.patch("/:id/cancel", authenticated, bookingController.cancelBooking)
+bookingRoutes.patch("/:id/cancel", authenticated, validateParams(bookingIdSchema), bookingController.cancelBooking)

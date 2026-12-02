@@ -1,6 +1,11 @@
 import {z} from "zod";
 
 
+export const eventIdParamSchema = z.object({
+  id: z.uuid("Invalid event id"),
+})
+
+
 export const updateEventSchema = z.object({
     title: z.string().trim().min(1 , "Title is required").optional(),
     description: z.string().trim().min(1 , "Description is required").optional(),
