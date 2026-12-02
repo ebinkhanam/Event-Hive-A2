@@ -1,6 +1,7 @@
 import {eventRepository, type EventUpdateFields} from "./event.repository";
 import type {EventCreateData, UpdateEventData} from "./event.schema";
 import {AppError} from "../../utils/appError";
+import { ne } from "zod/v4/locales";
 
 
 export const eventService = {
@@ -65,7 +66,22 @@ export const eventService = {
             throw new AppError("At least one field is required", 400)
         }
 
-        const updates: EventUpdateFields = {...data}
+      const updates: EventUpdateFields = { ...data }
+      
+      if (data.total_seats !== undefined) {
+        const sold = await eventRepository.countConfirmedTickets(id)
+
+        const newAvailable = data.total_seats - sold
+
+        if (newAvailable < 0) {
+          throw new AppError(
+                         `Cannot reduce total seats below already sold tickets (${sold})`,
+                         400
+                     )
+        }
+
+        updates.available_seats = newAvailable
+      }
 
         const updatedEvent = await eventRepository.updateEvent(id, updates)
         if (!updatedEvent){
@@ -85,7 +101,17 @@ export const eventService = {
             throw new AppError("not the owner", 403)
         }
 
-        const deleteEvent = await eventRepository.deleteEventById(id)
+      const soldTickets = await eventRepository.countConfirmedTickets(id)
+      if (soldTickets > 0) {
+        throw new AppError(
+          "Cannot delete an event that has confirmed bookings", 400
+        )
+      }
+
+      const deleteEvent = await eventRepository.deleteEventById(id)
+      if (!deleteEvent) {
+          throw new AppError("event not found", 404)
+      }
 
         return null
     }

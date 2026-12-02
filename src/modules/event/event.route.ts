@@ -8,7 +8,7 @@ import {eventCreateSchema, eventQuerySchema} from "./event.schema";
 
 export const eventRoutes: Router = Router()
 
-eventRoutes.post("/", authenticated, authorizer('organizer'), validateQuery(eventCreateSchema) , eventController.createEvent)
+eventRoutes.post("/", authenticated, authorizer('organizer'), eventController.createEvent)
 eventRoutes.get("/", eventController.getAllEvent)
 eventRoutes.get("/:id",  eventController.getEventById)
 eventRoutes.patch("/:id", authenticated, authorizer('organizer'), eventController.updateEventById)

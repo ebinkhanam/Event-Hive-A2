@@ -95,7 +95,17 @@ export const eventRepository = {
         SELECT * FROM events WHERE id = $1
         `,[id])
        return result.rows[0] ?? null
-   },
+  },
+
+  async countConfirmedTickets(eventId: string): Promise<number> {
+    const result = await pool.query<{ sold: number }>(`
+      SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+      FROM bookings
+      WHERE event_id = $1 AND status = 'confirmed'
+      `, [eventId])
+
+    return result.rows[0]?.sold ?? 0
+  },
 
     async updateEvent(id: string, fields: EventUpdateFields): Promise<EventRow | null> {
         const result = await pool.query<EventRow>(`
@@ -125,11 +135,12 @@ export const eventRepository = {
         return result.rows[0] ?? null
     },
 
-    async deleteEventById(id:string): Promise<void>{
-         await pool.query<EventRow>(`
+    async deleteEventById(id:string): Promise<boolean>{
+        const result = await pool.query(`
         DELETE  FROM events WHERE id = $1
         `,[id])
 
+        return (result.rowCount ?? 0) > 0
     },
 
 }
