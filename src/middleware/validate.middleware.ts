@@ -42,7 +42,7 @@ export const validateParams =<T extends ZodType<Record<string, string>>>(schema:
 
 export const validateQuery = (schema: ZodType) =>
     (req: Request, res:Response, next:NextFunction): void => {
-        const parsed = schema.safeParse(req.body)
+        const parsed = schema.safeParse(req.query)
         if (!parsed.success){
             return next(toAppError(parsed.error))
         }
