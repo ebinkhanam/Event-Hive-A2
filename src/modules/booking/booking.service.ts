@@ -74,7 +74,7 @@ export const bookingService = {
     }
 
     if (booking.attendee_id !== userId) {
-            throw new AppError("Forbidden", 403)
+            throw new AppError("booking belongs to another user", 403)
     }
 
     if (booking.status === "cancelled") {
