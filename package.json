@@ -1,22 +1,31 @@
 {
-  "name": "B8-A2",
+  "name": "b8-a2",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "scripts": {
-    "dev": "tsx watch ./src/server.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "homepage": "https://github.com/FarhatulZannat/A2_EventHive#readme",
+  "bugs": {
+    "url": "https://github.com/FarhatulZannat/A2_EventHive/issues"
   },
-  "keywords": [],
-  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FarhatulZannat/A2_EventHive.git"
+  },
   "license": "ISC",
-  "packageManager": "pnpm@10.33.0",
+  "author": "",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "tsx watch ./src/server.ts",
+    "build": "tsup"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
@@ -27,5 +36,8 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

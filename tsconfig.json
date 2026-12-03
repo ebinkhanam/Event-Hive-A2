@@ -17,9 +17,9 @@
     // and npm install -D @types/node
 
     // Other Outputs
+    // tsup handles emitting/bundling; tsc is only used for type checking
+    // "noEmit": true,
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
