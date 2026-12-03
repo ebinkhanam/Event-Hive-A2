@@ -1,16 +1,15 @@
 {
   "version": 2,
-  "buildCommand": "pnpm build",
   "builds": [
     {
-      "src": "dist/server.mjs",
+      "src": "dist/server.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "dist/server.mjs"
+      "dest": "dist/server.js"
     }
   ]
 }
