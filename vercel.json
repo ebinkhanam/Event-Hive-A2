@@ -1,8 +1,16 @@
 {
-  "rewrites": [
+  "version": 2,
+  "buildCommand": "pnpm build",
+  "builds": [
     {
-      "source": "/(.*)",
-      "destination": "/api"
+      "src": "dist/server.mjs",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "dist/server.mjs"
     }
   ]
 }
