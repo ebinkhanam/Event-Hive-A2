@@ -2,56 +2,45 @@ import type {ZodType} from "zod";
 import type {Request, Response, NextFunction} from "express";
 import {AppError} from "../utils/appError";
 
+type RequestPart = "body" | "params" | "query";
 
-interface ZodIssueLike {
-    path: PropertyKey[],
-    message: string
-}
+const createValidator = <Data>(
+    schema: ZodType<Data>,
+    part: RequestPart,
+    writeParsedData: (req: Request, data: Data) => void
+) =>
+    (req: Request, _res: Response, next: NextFunction): void => {
+        const parsed = schema.safeParse(req[part]);
 
+        if (!parsed.success) {
+            const errors = parsed.error.issues.map(({path, message}) => ({
+                field: path.join("."),
+                message,
+            }));
+            return next(new AppError("Validation Error", 400, errors));
+        }
 
-const toAppError = (error: {issues: ZodIssueLike[]}): AppError =>
-    new AppError(
-        "Validation Error",
-        400,
-        error.issues.map(issue => ({
-            field: issue.path.join("."),
-            message: issue.message
-})
-    ))
+        writeParsedData(req, parsed.data);
+        next();
+    };
 
 export const validateBody = (schema: ZodType) =>
-    (req: Request, res:Response, next:NextFunction): void => {
-    const parsed = schema.safeParse(req.body)
-        if (!parsed.success){
-            return next(toAppError(parsed.error))
-        }
-        req.body = parsed.data
-        next()
-    }
+    createValidator(schema, "body", (req, body) => {
+        req.body = body;
+    });
 
-
-export const validateParams =<T extends ZodType<Record<string, string>>>(schema: T) =>
-    (req: Request, res:Response, next:NextFunction): void => {
-        const parsed = schema.safeParse(req.params)
-        if (!parsed.success){
-            return next(toAppError(parsed.error))
-        }
-        req.params = parsed.data
-        next()
-    }
+export const validateParams = <T extends ZodType<Record<string, string>>>(schema: T) =>
+    createValidator(schema, "params", (req, params) => {
+        req.params = params;
+    });
 
 export const validateQuery = (schema: ZodType) =>
-    (req: Request, res:Response, next:NextFunction): void => {
-        const parsed = schema.safeParse(req.query)
-        if (!parsed.success){
-            return next(toAppError(parsed.error))
-        }
-
+    createValidator(schema, "query", (req, query) => {
+       
         Object.defineProperty(req, "query", {
-            value: parsed.data,
+            value: query,
             configurable: true,
             enumerable: true,
-            writable: false
-        })
-        next()
-    }
+            writable: false,
+        });
+    });
