@@ -29,7 +29,7 @@ export const authService = {
     async login(data: loginData) {
         const {email, password} = data
         const findUser = await authRepository.findByEmail(email)
-        console.log(findUser)
+        // console.log(findUser)
 
         if (!findUser){
             throw new AppError("invalid email or password ", 401)

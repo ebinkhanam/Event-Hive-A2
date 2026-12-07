@@ -13,7 +13,9 @@ app.use("/api/v1/events", eventRoutes)
 app.use("/api/v1/bookings", bookingRoutes)
 
 app.get("/", (_req, res) => {
-    res.send("this is root route");
+  res.json({
+      message: "This is Root Route"
+    });
 });
 
 app.use(globalErrorHandler);
