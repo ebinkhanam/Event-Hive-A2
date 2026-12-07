@@ -1,4 +1,5 @@
 import {pool} from "../../config/db";
+import type {PoolClient} from "pg";
 
 export interface CreateEventData {
     title: string,
@@ -90,15 +91,15 @@ export const eventRepository = {
          return result.rows[0] ?? null
      },
 
-   async getEventById(id:string): Promise<EventRow | null>{
-        const result = await pool.query<EventRow>(`
-        SELECT * FROM events WHERE id = $1
-        `,[id])
-       return result.rows[0] ?? null
-  },
+    async lockById(client: PoolClient, id: string): Promise<EventRow | null> {
+        const result = await client.query<EventRow>(`
+        SELECT * FROM events WHERE id = $1 FOR UPDATE
+        `, [id])
+        return result.rows[0] ?? null
+    },
 
-  async countConfirmedTickets(eventId: string): Promise<number> {
-    const result = await pool.query<{ sold: number }>(`
+  async countConfirmedTickets(client: PoolClient, eventId: string): Promise<number> {
+    const result = await client.query<{ sold: number }>(`
       SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
       FROM bookings
       WHERE event_id = $1 AND status = 'confirmed'
@@ -107,8 +108,8 @@ export const eventRepository = {
     return result.rows[0]?.sold ?? 0
   },
 
-    async updateEvent(id: string, fields: EventUpdateFields): Promise<EventRow | null> {
-        const result = await pool.query<EventRow>(`
+    async updateEvent(client: PoolClient, id: string, fields: EventUpdateFields): Promise<EventRow | null> {
+        const result = await client.query<EventRow>(`
         UPDATE events
         SET title = COALESCE($1, title),
             description = COALESCE($2, description),
@@ -118,7 +119,7 @@ export const eventRepository = {
             total_seats = COALESCE($6, total_seats),
             available_seats = COALESCE($7, available_seats),
             price = COALESCE($8, price),
-            updated_at = NOW()
+            updated_at = statement_timestamp()
         WHERE id = $9
         RETURNING *
         `,[
@@ -135,8 +136,8 @@ export const eventRepository = {
         return result.rows[0] ?? null
     },
 
-    async deleteEventById(id:string): Promise<boolean>{
-        const result = await pool.query(`
+    async deleteEventById(client: PoolClient, id: string): Promise<boolean> {
+        const result = await client.query(`
         DELETE  FROM events WHERE id = $1
         `,[id])
 

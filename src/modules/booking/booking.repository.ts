@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg"
 import { pool } from "../../config/db"
 import { AppError } from "../../utils/appError"
 
@@ -19,12 +20,9 @@ export interface BookingData {
   updated_at: Date
 }
 
-export interface EventBooking {
+interface BookingEvent {
   id: string,
   date: Date,
-  available_seats: number,
-  price: string,
-  organizer_id: string
 }
 
 export interface UserBookingRow {
@@ -39,36 +37,22 @@ export interface UserBookingRow {
   event_location: string
 }
 
-export interface BookingWithEventRow extends BookingData {
-    event_date: Date
-}
-
-
 export const bookingRepository = {
-  async findEventById(id: string): Promise<EventBooking | null> {
-    const result = await pool.query<EventBooking>(`
-      SELECT id, date, available_seats, price, organizer_id
-      FROM events WHERE id = $1
-      `, [id])
-
-    return result.rows[0] ?? null
-  },
-
-  async decrementSeats(eventId: string, tickets: number): Promise<boolean> {
-    const result = await pool.query(`
+  async decrementSeats(client: PoolClient, eventId: string, tickets: number): Promise<boolean> {
+    const result = await client.query(`
       UPDATE events
-      SET available_seats = available_seats - $1, updated_at = NOW()
+      SET available_seats = available_seats - $1, updated_at = statement_timestamp()
       WHERE id = $2 AND available_seats >= $1
       `, [tickets, eventId])
 
     return (result.rowCount ?? 0) > 0
   },
 
-  async createBooking(data: CreateBookingData): Promise<BookingData> {
-    const result = await pool.query<BookingData>(`
+  async createBooking(client: PoolClient, data: CreateBookingData): Promise<BookingData> {
+    const result = await client.query<BookingData>(`
       INSERT INTO bookings
         (event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, 'confirmed', NOW(), NOW())
+      VALUES ($1, $2, $3, $4, 'confirmed', statement_timestamp(), statement_timestamp())
       RETURNING *
       `, [data.event_id, data.attendee_id, data.tickets_booked, data.total_price])
 
@@ -103,20 +87,27 @@ export const bookingRepository = {
     return result.rows 
   },
 
-  async findByBookingID(id: string): Promise<BookingWithEventRow | null>{
-    const result = await pool.query<BookingWithEventRow>(`
-      SELECT b.*, e.date AS event_date
-      FROM bookings b JOIN events e 
-      ON e.id = b.event_id
+  async lockEventForBooking(client: PoolClient, bookingId: string): Promise<BookingEvent | null> {
+    const result = await client.query<BookingEvent>(`
+      SELECT e.id, e.date
+      FROM bookings b JOIN events e ON e.id = b.event_id
       WHERE b.id = $1
-      `, [id])
-  return result.rows[0] ?? null  
+      FOR UPDATE OF e
+      `, [bookingId])
+    return result.rows[0] ?? null
   },
 
-  async cancelBooking(id: string): Promise<BookingData> {
-      const result = await pool.query<BookingData>(`
+  async lockBookingById(client: PoolClient, id: string): Promise<BookingData | null> {
+    const result = await client.query<BookingData>(`
+      SELECT * FROM bookings WHERE id = $1 FOR UPDATE
+      `, [id])
+    return result.rows[0] ?? null
+  },
+
+  async cancelBooking(client: PoolClient, id: string): Promise<BookingData> {
+      const result = await client.query<BookingData>(`
           UPDATE bookings
-          SET status = 'cancelled', updated_at = NOW()
+          SET status = 'cancelled', updated_at = statement_timestamp()
           WHERE id = $1
           RETURNING *
       `, [id])
@@ -129,11 +120,11 @@ export const bookingRepository = {
   },
 
 
-  async restoreSeats(eventId: string, tickets: number): Promise<void> {
-      await pool.query(`
+  async restoreSeats(client: PoolClient, eventId: string, tickets: number): Promise<void> {
+      await client.query(`
           UPDATE events
-          SET available_seats = LEAST(available_seats + $1, total_seats),
-              updated_at = NOW()
+          SET available_seats = available_seats + $1,
+              updated_at = statement_timestamp()
           WHERE id = $2
       `, [tickets, eventId])
   }

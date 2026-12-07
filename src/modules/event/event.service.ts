@@ -1,8 +1,25 @@
+import type {PoolClient} from "pg";
 import {eventRepository, type EventUpdateFields} from "./event.repository";
 import type {EventCreateData, UpdateEventData} from "./event.schema";
+import {withTransaction} from "../../config/db";
+import type {AuthUser} from "../../types/auth";
 import {AppError} from "../../utils/appError";
 import { ne } from "zod/v4/locales";
 
+const lockManagedEvent = async (client: PoolClient, id: string, user: AuthUser): Promise<void> => {
+    const event = await eventRepository.lockById(client, id)
+    if (!event) {
+        throw new AppError("event not found", 404)
+    }
+
+    if (user.role !== "organizer") {
+        throw new AppError("Forbidden", 403)
+    }
+
+    if (event.organizer_id !== user.id) {
+        throw new AppError("not the owner", 403)
+    }
+}
 
 export const eventService = {
     async createEvent(data: EventCreateData, userId: string) {
@@ -31,6 +48,10 @@ export const eventService = {
 
     async getEventById(id: string) {
         const eventOrganizer =  await eventRepository.findByIdWithOrganizer(id)
+        if (!eventOrganizer) {
+            throw new AppError("Event not found", 404)
+        }
+
         return {
             id: eventOrganizer?.id,
             title: eventOrganizer?.title,
@@ -52,67 +73,50 @@ export const eventService = {
         }
     },
 
-    async updateEventById(id: string, data: UpdateEventData, userId: string){
-        const event = await eventRepository.getEventById(id)
-        if (!event){
-            throw new AppError("event not found", 404)
-        }
+    async updateEventById(id: string, data: UpdateEventData, user: AuthUser){
+        return withTransaction(async (client) => {
+            await lockManagedEvent(client, id, user)
 
-        if (event.organizer_id !== userId){
-            throw new AppError("not the owner", 403)
-        }
+            if (Object.keys(data).length === 0) {
+                throw new AppError("At least one field is required", 400)
+            }
 
-        if (Object.keys(data).length === 0) {
-            throw new AppError("At least one field is required", 400)
-        }
+            const updates: EventUpdateFields = { ...data }
+            if (data.total_seats !== undefined) {
+                const sold = await eventRepository.countConfirmedTickets(client, id)
+                const newAvailable = data.total_seats - sold
 
-      const updates: EventUpdateFields = { ...data }
-      
-      if (data.total_seats !== undefined) {
-        const sold = await eventRepository.countConfirmedTickets(id)
+                if (newAvailable < 0) {
+                    throw new AppError(`Cannot reduce total seats below already sold tickets (${sold})`, 400)
+                }
 
-        const newAvailable = data.total_seats - sold
+                updates.available_seats = newAvailable
+            }
 
-        if (newAvailable < 0) {
-          throw new AppError(
-                         `Cannot reduce total seats below already sold tickets (${sold})`,
-                         400
-                     )
-        }
+            const updatedEvent = await eventRepository.updateEvent(client, id, updates)
+            if (!updatedEvent) {
+                throw new AppError("event not found", 404)
+            }
 
-        updates.available_seats = newAvailable
-      }
-
-        const updatedEvent = await eventRepository.updateEvent(id, updates)
-        if (!updatedEvent){
-            throw new AppError("event not found", 404)
-        }
-
-        return updatedEvent
+            return updatedEvent
+        })
     },
 
-    async deleteEventById(id: string,  userId: string){
-        const event = await eventRepository.getEventById(id)
-        if (!event){
-            throw new AppError("event not found", 404)
-        }
+    async deleteEventById(id: string, user: AuthUser){
+        return withTransaction(async (client) => {
+            await lockManagedEvent(client, id, user)
 
-        if (event.organizer_id !== userId){
-            throw new AppError("not the owner", 403)
-        }
+            const soldTickets = await eventRepository.countConfirmedTickets(client, id)
+            if (soldTickets > 0) {
+                throw new AppError("Cannot delete an event that has confirmed bookings", 400)
+            }
 
-      const soldTickets = await eventRepository.countConfirmedTickets(id)
-      if (soldTickets > 0) {
-        throw new AppError(
-          "Cannot delete an event that has confirmed bookings", 400
-        )
-      }
+            const deleted = await eventRepository.deleteEventById(client, id)
+            if (!deleted) {
+                throw new AppError("event not found", 404)
+            }
 
-      const deleteEvent = await eventRepository.deleteEventById(id)
-      if (!deleteEvent) {
-          throw new AppError("event not found", 404)
-      }
-
-        return null
+            return null
+        })
     }
 }
