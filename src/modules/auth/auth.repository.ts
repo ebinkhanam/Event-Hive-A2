@@ -23,7 +23,10 @@ export const authRepository = {
 
   async createUser(name: string, email: string, password: string, role: UserRole): Promise<UserRow | undefined>{
         const result = await pool.query<UserRow>(`
-        INSERT INTO users (name, email, password, role, created_at, updated_at) VALUES ($1,$2,$3,$4, NOW(), NOW()) RETURNING *
+        INSERT INTO users (name, email, password, role, created_at, updated_at)
+        VALUES ($1, $2, $3, $4, NOW(), NOW())
+        ON CONFLICT (email) DO NOTHING
+        RETURNING *
         `, [name, email, password, role])
       return result.rows[0]
 

@@ -18,7 +18,7 @@ export const authService = {
         const user = await authRepository.createUser(data.name, data.email, hashPassword, data.role)
 
         if (!user) {
-            throw new Error("Failed to create user")
+            throw new AppError("Email is already registered", 409)
         }
 
         const { password: _password, ...userWithoutPassword } = user

@@ -7,11 +7,17 @@ export const globalErrorHandler = (
     res: Response,
     _next: NextFunction
 ): void => {
-    if (err instanceof AppError) {
-        res.status(err.statusCode).json({
+    const error = err instanceof SyntaxError && "type" in err && err.type === "entity.parse.failed"
+        ? new AppError("Validation Error", 400, [
+            {field: "body", message: "Request body must be valid JSON"},
+        ])
+        : err;
+
+    if (error instanceof AppError) {
+        res.status(error.statusCode).json({
             success: false,
-            message: err.message,
-            ...(err.errors?.length ? {errors: err.errors} : {}),
+            message: error.message,
+            ...(error.errors?.length ? {errors: error.errors} : {}),
         });
         return;
     }

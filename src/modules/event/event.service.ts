@@ -78,7 +78,9 @@ export const eventService = {
             await lockManagedEvent(client, id, user)
 
             if (Object.keys(data).length === 0) {
-                throw new AppError("At least one field is required", 400)
+                throw new AppError("Validation Error", 400, [
+                    {field: "body", message: "At least one updatable field is required"},
+                ])
             }
 
             const updates: EventUpdateFields = { ...data }

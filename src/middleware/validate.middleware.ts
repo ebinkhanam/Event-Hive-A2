@@ -14,7 +14,7 @@ const createValidator = <Data>(
 
         if (!parsed.success) {
             const errors = parsed.error.issues.map(({path, message}) => ({
-                field: path.join("."),
+                field: path.join(".") || part,
                 message,
             }));
             return next(new AppError("Validation Error", 400, errors));

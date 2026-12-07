@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users(
         CREATE TABLE IF NOT EXISTS events (
             id UUID  PRIMARY KEY  DEFAULT gen_random_uuid(),
             title VARCHAR(100) NOT NULL,
-            description VARCHAR(100) NOT NULL,
+            description TEXT NOT NULL,
             category VARCHAR(100)  NOT NULL,
             date TIMESTAMP NOT NULL,
             location VARCHAR(100)  NOT NULL,

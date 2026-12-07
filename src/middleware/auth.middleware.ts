@@ -10,7 +10,7 @@ export const authenticated = (req:Request , res: Response, next: NextFunction): 
     try {
         const header = req.headers.authorization
 
-        const token = header?.startsWith("Bearer ") ? header.split(" ")[1] : header
+        const token = header?.match(/^(?:Bearer +)?([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2})$/i)?.[1]
 
         if (!token){
            return next( new AppError("Unauthorized",401))
