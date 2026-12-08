@@ -59,7 +59,7 @@ The root route does not query the database. To check that the deployed app can r
 
 ## Interview Video
 
-The interview video has not been linked yet.
+The interview video has not been linked yet. But I submit it on submission box for religious reason.
 
 ---
 
