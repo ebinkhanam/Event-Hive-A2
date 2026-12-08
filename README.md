@@ -980,12 +980,6 @@ Tables are created automatically on server startup if missing. Primary keys defa
 | `created_at` | TIMESTAMP | Default `NOW()` |
 | `updated_at` | TIMESTAMP | Default `NOW()` |
 
-If upgrading an older database where `events.description` is still `VARCHAR(100)`, apply this one-time schema change to that database. Startup does not alter existing columns.
-
-```sql
-ALTER TABLE events ALTER COLUMN description TYPE TEXT;
-```
-
 ---
 
 ## License
